@@ -1,8 +1,50 @@
 # CareOps AI — Document Intelligence & Financial Reconciliation Platform
 
-**CareOps AI** is an end-to-end AI-powered document intelligence system built for high-volume financial back-office operations—purpose-aligned with **Care Guide BD** (`careguidebd.com`) and **Cottage Home Care Services** (`cottagehomecare.com`) back-office billing, vendor statement verification, and PDF-to-Excel cross-verification workflows.
+## 1. The Problem We Are Solving
 
-It ingests **PDF (digital, scanned, hybrid, multi-page), JPG, PNG, TIFF (including multi-frame), XLSX (multi-sheet), XLS (legacy), and CSV** files; extracts structured invoice records without fabricating missing fields; validates every monetary figure with deterministic Python `Decimal` rules; detects layered duplicates; reconciles **PDF ↔ Excel/CSV** and **PDF ↔ PDF** with exact page/sheet/row/cell provenance; indexes documents for **keyword and semantic search**; and gives reviewers an auditable Next.js workbench for manual corrections and human sign-off.
+High-volume back-office teams—such as **Care Guide BD** (`careguidebd.com`) supporting **Cottage Home Care Services** (`cottagehomecare.com`)—receive thousands of financial documents every day across mixed formats: digital PDFs, multi-page statements (up to ~1,000 pages), scanned receipts, mobile photos (`JPG`, `PNG`, `TIFF`), multi-sheet Excel workbooks (`XLSX`, `XLS`), and `CSV` ledgers.
+
+Today, coordinators have to manually read each document, re-type invoice fields into internal systems, verify financial calculations (`subtotal + tax = total`, line-item sums), catch duplicate invoices, and perform **PDF-to-PDF** and **PDF-to-Excel** cross-verification by hand. This manual workflow is slow, difficult to audit, and prone to costly billing errors—while naive LLM wrappers introduce new risks like hallucinated numbers, floating-point drift, prompt injection, and silent batch failures.
+
+## 2. How We Solve It
+
+**CareOps AI** replaces manual data entry and brittle single-prompt scripts with a **deterministic-first, human-in-the-loop document intelligence pipeline**:
+
+1. **Safe Multi-Format Ingestion & Streaming OCR:** Validates every uploaded file by magic-byte signature (blocking spoofed executables and VBA macros), streams multi-page PDFs page-by-page via PyMuPDF, automatically routes scanned/low-text pages and images to **RapidOCR (PP-OCRv4 ONNX)**, and parses every worksheet of `.xlsx`/`.xls`/`.csv` files with exact page/sheet/row/cell provenance. Corrupt files fail in isolation without stopping a batch.
+2. **Evidence-Anchored AI Extraction:** Extracts `invoice_number`, `invoice_date`, `supplier_name`, `customer_name`, `subtotal`, `tax`, `total`, `currency`, and `line_items` into a strict Pydantic JSON schema (supporting **OpenAI**, **Google Gemini**, **Ollama**, and an offline zero-fabrication baseline). Missing or ambiguous fields stay `null` and are flagged for review—never invented.
+3. **Pure Deterministic Financial Validation & Cross-Verification:** All monetary checks (`subtotal + tax == total`, line-item sums, rounding tolerance), 3-layer duplicate detection, and **PDF ↔ Excel/CSV** / **PDF ↔ PDF** reconciliation run in pure Python `Decimal` code—never delegated to an LLM.
+4. **Searchable Human Review Workbench:** Indexes every document for **keyword filtering and semantic passage search**, and provides a Next.js split-screen UI where reviewers inspect original files alongside extracted values, submit audited corrections (triggering instant re-validation), and record approvals or rejections without erasing historical warnings.
+
+## 3. System Architecture
+
+```mermaid
+flowchart LR
+    UI["Next.js Web Workbench<br/>(Dashboard · Upload · Review · Reconciliation · Search · Jobs)"]
+    API["FastAPI REST API<br/>(Auth · Magic-Byte Admission · OpenAPI)"]
+    STORE["Private File Storage<br/>(UUID keys outside web root)"]
+    QUEUE["Async Background Queue<br/>(Redis + Celery / Local Worker Pool)"]
+    DB[("PostgreSQL + pgvector<br/>(SQLite WAL for local dev)")]
+
+    subgraph PIPELINE["Idempotent Processing Pipeline"]
+        P1["PDF / Image / Excel / CSV Parsers<br/>(PyMuPDF · RapidOCR · openpyxl · xlrd · csv)"]
+        P2["Structured Extractor<br/>(OpenAI / Gemini / Ollama / heuristic_v1 + Prompt Guard)"]
+        P3["Deterministic Financial Validator<br/>(Python Decimal + 3-Layer Duplicate Detection)"]
+        P4["Search Indexer<br/>(Keyword Metadata + Chunked Embeddings)"]
+    end
+
+    RECON["Deterministic Reconciler<br/>(PDF ↔ Excel/CSV & PDF ↔ PDF)"]
+
+    UI <-->|REST API| API
+    API -->|Raw bytes| STORE
+    API -->|Enqueue job_id| QUEUE
+    API <--> DB
+    API --> RECON
+    RECON <--> DB
+    QUEUE --> P1 --> P2 --> P3 --> P4
+    P4 -->|Persist + Audit| DB
+```
+
+For deeper architectural trade-offs and the 15-table relational ER diagram, see [docs/architecture.md](docs/architecture.md) and [docs/database-schema.md](docs/database-schema.md).
 
 ---
 
@@ -171,7 +213,7 @@ cd frontend && npm run typecheck && npm run lint && npm run build
 3. **Architecture diagram & database schema** — [docs/architecture.md](docs/architecture.md), [docs/database-schema.md](docs/database-schema.md), [docs/database-schema.sql](docs/database-schema.sql).
 4. **Working backend API & frontend** — Verified FastAPI REST API + Next.js 15 App Router UI.
 5. **PDF, image, Excel, and CSV pipelines** — PyMuPDF streaming, RapidOCR/Tesseract, `openpyxl`, `xlrd`, encoding/delimiter-aware CSV.
-6. **Automated tests & results** — `backend/tests/` (12/12 passing in 7.22s).
+6. **Automated tests & results** — `backend/tests/` (12/12 passing) + [docs/test-results.md](docs/test-results.md).
 7. **Evaluation report with actual measured metrics** — [docs/evaluation.md](docs/evaluation.md) + [eval/results.json](eval/results.json).
 8. **Walkthrough plan/script** — [docs/walkthrough-script.md](docs/walkthrough-script.md).
 9. **AI prompts & disclosure** — [docs/ai-prompts-and-disclosure.md](docs/ai-prompts-and-disclosure.md).
