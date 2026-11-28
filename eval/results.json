@@ -1,0 +1,171 @@
+{
+  "evaluated_at_utc": "2026-11-28T17:17:19.984049+00:00",
+  "dataset_version": "careops_synth_v1",
+  "hardware": "Darwin arm64 / Python 3.12.4",
+  "extraction_mode": "heuristic_v1 (deterministic baseline; no paid external LLM key configured) + rapidocr-onnxruntime",
+  "counts": {
+    "total_test_files": 16,
+    "valid_documents": 14,
+    "valid_documents_succeeded": 14,
+    "invalid_or_corrupt_documents": 2,
+    "invalid_documents_handled_safely": 2,
+    "invoices_evaluated": 17
+  },
+  "rates": {
+    "document_processing_success_rate": 1.0,
+    "valid_document_failure_rate": 0.0,
+    "invalid_file_safe_isolation_rate": 1.0,
+    "field_level_exact_accuracy": 1.0,
+    "numeric_exact_accuracy": 1.0,
+    "numeric_tolerance_0_01_accuracy": 1.0,
+    "invoice_level_complete_accuracy": 1.0
+  },
+  "latency_ms": {
+    "median": 66.81,
+    "p95": 1853.44,
+    "min": 13.46,
+    "max": 2435.64
+  },
+  "per_field": {
+    "invoice_number": {
+      "exact": 17,
+      "tolerance": 17,
+      "total": 17,
+      "accuracy": 1.0
+    },
+    "invoice_date": {
+      "exact": 17,
+      "tolerance": 17,
+      "total": 17,
+      "accuracy": 1.0
+    },
+    "supplier_name": {
+      "exact": 17,
+      "tolerance": 17,
+      "total": 17,
+      "accuracy": 1.0
+    },
+    "customer_name": {
+      "exact": 17,
+      "tolerance": 17,
+      "total": 17,
+      "accuracy": 1.0
+    },
+    "subtotal": {
+      "exact": 17,
+      "tolerance": 17,
+      "total": 17,
+      "accuracy": 1.0
+    },
+    "tax": {
+      "exact": 17,
+      "tolerance": 17,
+      "total": 17,
+      "accuracy": 1.0
+    },
+    "total": {
+      "exact": 17,
+      "tolerance": 17,
+      "total": 17,
+      "accuracy": 1.0
+    },
+    "currency": {
+      "exact": 17,
+      "tolerance": 17,
+      "total": 17,
+      "accuracy": 1.0
+    }
+  },
+  "per_format": {
+    "digital_pdf": {
+      "count": 5,
+      "succeeded": 5,
+      "median_ms": 15.04
+    },
+    "multipage_pdf": {
+      "count": 1,
+      "succeeded": 1,
+      "median_ms": 17.0
+    },
+    "scanned_pdf": {
+      "count": 1,
+      "succeeded": 1,
+      "median_ms": 1853.44
+    },
+    "scanned_pdf_low_quality": {
+      "count": 1,
+      "succeeded": 1,
+      "median_ms": 1454.39
+    },
+    "png": {
+      "count": 1,
+      "succeeded": 1,
+      "median_ms": 1198.65
+    },
+    "jpg": {
+      "count": 1,
+      "succeeded": 1,
+      "median_ms": 1075.39
+    },
+    "tiff": {
+      "count": 1,
+      "succeeded": 1,
+      "median_ms": 2435.64
+    },
+    "xlsx": {
+      "count": 1,
+      "succeeded": 1,
+      "median_ms": 69.03
+    },
+    "xls": {
+      "count": 1,
+      "succeeded": 1,
+      "median_ms": 64.6
+    },
+    "csv": {
+      "count": 1,
+      "succeeded": 1,
+      "median_ms": 39.1
+    },
+    "corrupt_pdf": {
+      "count": 1,
+      "succeeded": 0,
+      "median_ms": 11.2
+    },
+    "spoofed_binary": {
+      "count": 1,
+      "succeeded": 0,
+      "median_ms": 3.27
+    }
+  },
+  "duplicate_detection": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "reconciliation_benchmark": {
+    "summary": {
+      "left_count": 3,
+      "right_count": 4,
+      "matched": 2,
+      "mismatched": 1,
+      "needs_review": 0,
+      "missing_in_right": 0,
+      "missing_in_left": 1
+    },
+    "expected": {
+      "matched": 2,
+      "mismatched": 1,
+      "missing_in_left": 1
+    },
+    "exact_match_to_ground_truth": true
+  },
+  "multipage_100pg_stress": {
+    "pages": 100,
+    "elapsed_ms": 268.77,
+    "pages_per_second": 372.1,
+    "extracted_total": "54000.00"
+  }
+}

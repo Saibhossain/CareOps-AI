@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+:root {
+  --brand-teal: #0f5c5c;
+  --brand-teal-deep: #0b4444;
+  --brand-teal-soft: #e6f2f1;
+  --brand-sage: #3d7a67;
+  --brand-amber: #b45309;
+  --brand-amber-soft: #fef3c7;
+  --brand-rose: #b91c1c;
+  --brand-rose-soft: #fee2e2;
+  --surface-canvas: #faf8f4;
+  --surface-card: #ffffff;
+  --surface-muted: #f3efe8;
+  --border-warm: #e6dfd3;
+  --ink-primary: #1c282b;
+  --ink-secondary: #4e5d61;
+}
+
+/* modern-web-guidance: brand-consistent-forms */
+body {
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  accent-color: var(--brand-teal);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* modern-web-guidance: improve-text-layout-and-legibility (targeted, never global *) */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+/* Tabular financial figures */
+.font-money {
+  font-variant-numeric: tabular-nums;
+}
+
+/* modern-web-guidance: dialog (mandatory scroll chaining prevention) */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-width: min(32rem, calc(100vw - 2rem));
+  width: 100%;
+  border-radius: 1rem;
+  border: 1px solid var(--border-warm);
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  padding: 0;
+  box-shadow: 0 24px 60px rgba(15, 40, 40, 0.22);
+}
+
+dialog::backdrop {
+  background: rgba(15, 36, 36, 0.45);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* modern-web-guidance: validate-input-after-interaction & accessible-error-announcement */
+:is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+  border-color: var(--brand-rose);
+  background-color: #fef2f2;
+}
+
+:is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) ~ .field-error-msg {
+  display: block;
+}
+
+.field-error-msg {
+  display: none;
+  color: var(--brand-rose);
+  font-size: 0.8125rem;
+  margin-top: 0.25rem;
+}
+
+/* modern-web-guidance: tabs (indicate selected tab with border-block-end shape, never color alone) */
+[role="tab"] {
+  position: relative;
+}
+
+[role="tab"][aria-selected="true"] {
+  color: var(--brand-teal-deep);
+}
+
+[role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--brand-teal);
+}
+
+/* Accessible visually-hidden utility for polite live announcements */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* modern-web-guidance: brand-consistent-forms fallback for browsers without accent-color */
+@supports not (accent-color: #0f5c5c) {
+  input[type="checkbox"]:checked,
+  input[type="radio"]:checked {
+    outline: 2px solid var(--brand-teal);
+    outline-offset: 1px;
+  }
+}

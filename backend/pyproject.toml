@@ -1,0 +1,58 @@
+[project]
+name = "careops-ai-backend"
+version = "1.0.0"
+description = "CareOps AI — Document Intelligence, Invoice Extraction, Financial Validation, and Reconciliation Backend"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "python-multipart>=0.0.12",
+    "sqlalchemy>=2.0.35",
+    "alembic>=1.13.3",
+    "psycopg[binary]>=3.2.0",
+    "pymupdf>=1.24.10",
+    "pillow>=10.4.0",
+    "rapidocr-onnxruntime>=1.4.0",
+    "openpyxl>=3.1.5",
+    "xlrd>=2.0.1",
+    "chardet>=5.2.0",
+    "httpx>=0.27.2",
+    "numpy>=1.26.4",
+    "celery>=5.4.0",
+    "redis>=5.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.3",
+    "pytest-asyncio>=0.24.0",
+    "reportlab>=4.2.5",
+    "xlwt>=1.3.0",
+    "ruff>=0.7.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E402"]
